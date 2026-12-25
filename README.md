@@ -136,7 +136,7 @@ src/
 │   └── page.tsx              # Landing page
 ├── lib/
 │   ├── auth.ts               # JWT creation & verification
-│   └── store.ts              # In-memory OTP store
+│   └── store.ts              # OTP store (PostgreSQL), wrong-guess limit
 └── middleware.ts              # Route protection
 ```
 

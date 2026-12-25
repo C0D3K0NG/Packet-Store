@@ -66,10 +66,14 @@ export async function initDb() {
       id SERIAL PRIMARY KEY,
       email VARCHAR(255) NOT NULL UNIQUE,
       otp VARCHAR(6) NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0,
       created_at TIMESTAMP DEFAULT NOW(),
       expires_at TIMESTAMP NOT NULL
     )
   `);
+
+  // Migration for the wrong-guess limit
+  await query(`ALTER TABLE otp_codes ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0`);
 
   await query(`
     CREATE TABLE IF NOT EXISTS user_preferences (

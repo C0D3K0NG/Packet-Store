@@ -12,14 +12,18 @@ export async function POST(req: NextRequest) {
 
     const otp = generateOtp();
     try {
-      await saveOtp(email, otp);
+      const saved = await saveOtp(email, otp);
+      if (!saved) {
+        return NextResponse.json(
+          { error: "A code was sent less than a minute ago. Please wait a moment before asking for another." },
+          { status: 429 }
+        );
+      }
     } catch (dbErr) {
       console.error("[Request Access] DB saveOtp failed:", dbErr instanceof Error ? dbErr.message : dbErr);
       console.error("[Request Access] DB stack:", dbErr instanceof Error ? dbErr.stack : "");
       // Fall through — still send the OTP email even if DB save fails
     }
-
-    console.log(`[Request Access] ${email} — OTP: ${otp}`);
 
     // Send OTP to admin (always works with Resend free tier)
     // and also attempt to send to the user's email
@@ -57,7 +61,7 @@ export async function POST(req: NextRequest) {
         subject: `🔐 Verification Code for ${email}`,
         html: otpHtml,
       });
-      console.log(`[Request Access] OTP email sent to admin for: ${email}`);
+      console.log(`[Request Access] OTP email sent to admin`);
 
       // Also try sending to the user (works if you have a custom domain on Resend)
       if (email !== process.env.ADMIN_EMAIL) {
@@ -68,14 +72,13 @@ export async function POST(req: NextRequest) {
             subject: `🔐 Your Packet Store Verification Code`,
             html: otpHtml,
           });
-          console.log(`[Request Access] OTP email also sent to user: ${email}`);
+          console.log(`[Request Access] OTP email also sent to user`);
         } catch {
           console.log(`[Request Access] Could not send to user email (Resend free tier limitation)`);
         }
       }
     } catch (emailErr) {
       console.error("[Request Access] Email failed:", emailErr);
-      console.log(`[Request Access] Manual OTP: ${otp}`);
     }
 
     return NextResponse.json({ message: "Verification code sent to your email.", otpSent: true });
