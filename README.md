@@ -87,7 +87,7 @@ Open [http://localhost:3000](http://localhost:3000) to see the app.
 |----------|-------------|
 | `RESEND_API_KEY` | Your Resend API key for sending OTP emails |
 | `ADMIN_EMAIL` | Email that receives OTP codes |
-| `JWT_SECRET` | Secret for signing auth cookies |
+| `JWT_SECRET` | Long random string for signing auth cookies. Required in production: logins are refused without it |
 | `NEXT_PUBLIC_BASE_URL` | Base URL (e.g. `http://localhost:3000`) |
 | `DATABASE_URL` | *(Optional)* Neon Postgres connection string |
 
